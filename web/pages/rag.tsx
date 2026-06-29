@@ -1,20 +1,43 @@
 import { useState } from "react";
-
-// TODO: import { RAGResponse } from "../lib/types".
+import { RAGResponse } from "../lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export default function RagPage() {
   const [question, setQuestion] = useState("");
-  // TODO: track result + error state + loading.
+  const [result, setResult] = useState<RAGResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   async function submit() {
-    // TODO:
-    // 1. POST to `${API_URL}/rag/answer` with JSON body { question, k: 4 }.
-    // 2. Handle 422 + 503 distinctly.
-    // 3. Render the answer + inline [N] citation markers. Each citation
-    //    marker element MUST have `data-testid="citation-marker"` so
-    //    Playwright can locate it.
+    setError(null);
+    setResult(null);
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/rag/answer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, k: 4 }),
+      });
+      if (res.status === 422) {
+        setError("Validation failed. Please check your question.");
+        return;
+      }
+      if (res.status === 503) {
+        setError("Backend not ready. Try again later.");
+        return;
+      }
+      if (!res.ok) {
+        setError("Unexpected backend error. Please try again.");
+        return;
+      }
+      const data = (await res.json()) as RAGResponse;
+      setResult(data);
+    } catch (err) {
+      setError("Unexpected error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -25,8 +48,23 @@ export default function RagPage() {
         onChange={(e) => setQuestion(e.target.value)}
         placeholder="Ask a recipe question..."
       />
-      <button onClick={submit} disabled={!question}>Ask</button>
-      {/* TODO: render answer + citations with data-testid markers. */}
+      <button onClick={submit} disabled={!question || loading}>
+        {loading ? "Loading..." : "Ask"}
+      </button>
+      {error ? <p>{error}</p> : null}
+      {result ? (
+        <div>
+          <p>{result.answer}</p>
+          <div>
+            {result.citations.map((citation, index) => (
+              <span key={index} data-testid="citation-marker">
+                [{citation.chunk_id}] score: {citation.score.toFixed(2)}
+              </span>
+            ))}
+          </div>
+          <p>Confidence: {result.confidence.toFixed(2)}</p>
+        </div>
+      ) : null}
     </main>
   );
 }
