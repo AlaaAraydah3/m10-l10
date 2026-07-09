@@ -18,7 +18,11 @@ export interface ExtractResponse {
 
 export interface KGResponse {
   cypher: string;
+<<<<<<< HEAD
   rows: Record<string, unknown>[];
+=======
+  rows: Array<Record<string, unknown>>;
+>>>>>>> 89450523da69f3e88b5c834ec34b89993aa2639a
   count: number;
 }
 

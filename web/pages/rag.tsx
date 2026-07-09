@@ -43,6 +43,7 @@ export default function RagPage() {
         body: JSON.stringify({ question, k: 4 }),
       });
       if (res.status === 422) {
+<<<<<<< HEAD
         const body = await res.json();
         setError(`Validation error: ${JSON.stringify(body.detail)}`);
         return;
@@ -59,6 +60,23 @@ export default function RagPage() {
       setResult(data);
     } catch {
       setError("Could not reach the backend.");
+=======
+        setError("Validation failed. Please check your question.");
+        return;
+      }
+      if (res.status === 503) {
+        setError("Backend not ready. Try again later.");
+        return;
+      }
+      if (!res.ok) {
+        setError("Unexpected backend error. Please try again.");
+        return;
+      }
+      const data = (await res.json()) as RAGResponse;
+      setResult(data);
+    } catch (err) {
+      setError("Unexpected error. Please try again.");
+>>>>>>> 89450523da69f3e88b5c834ec34b89993aa2639a
     } finally {
       setLoading(false);
     }
@@ -72,6 +90,7 @@ export default function RagPage() {
         onChange={(e) => setQuestion(e.target.value)}
         placeholder="Ask a recipe question..."
       />
+<<<<<<< HEAD
       <button onClick={submit} disabled={!question}>Ask</button>
       {loading && <p>Thinking…</p>}
       {error && <p role="alert">{error}</p>}
@@ -90,6 +109,25 @@ export default function RagPage() {
           )}
         </div>
       )}
+=======
+      <button onClick={submit} disabled={!question || loading}>
+        {loading ? "Loading..." : "Ask"}
+      </button>
+      {error ? <p>{error}</p> : null}
+      {result ? (
+        <div>
+          <p>{result.answer}</p>
+          <div>
+            {result.citations.map((citation, index) => (
+              <span key={index} data-testid="citation-marker">
+                [{citation.chunk_id}] score: {citation.score.toFixed(2)}
+              </span>
+            ))}
+          </div>
+          <p>Confidence: {result.confidence.toFixed(2)}</p>
+        </div>
+      ) : null}
+>>>>>>> 89450523da69f3e88b5c834ec34b89993aa2639a
     </main>
   );
 }
