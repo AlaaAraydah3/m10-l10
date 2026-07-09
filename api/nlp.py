@@ -8,7 +8,6 @@ from .models import Entity
 
 
 def extract_entities(text: str, nlp) -> list[Entity]:
-<<<<<<< HEAD
     """Run spaCy NER on `text` and return entities ordered by `start`."""
     doc = nlp(text)
     entities = [
@@ -16,26 +15,4 @@ def extract_entities(text: str, nlp) -> list[Entity]:
         for ent in doc.ents
     ]
     entities.sort(key=lambda e: e.start)
-=======
-    """Run spaCy NER on `text` and return entities ordered by `start`.
-
-    Inputs:
-        text — input string.
-        nlp — loaded spaCy pipeline (passed in; do not load here).
-    Returns:
-        list[Entity] ordered by `start` ascending (the Evaluation
-        Methodology requires monotonic non-decreasing `start`).
-    """
-    doc = nlp(text)
-    entities = [
-        Entity(
-            text=ent.text,
-            label=ent.label_,
-            start=ent.start_char,
-            end=ent.end_char,
-        )
-        for ent in doc.ents
-    ]
-    entities.sort(key=lambda entity: entity.start)
->>>>>>> 89450523da69f3e88b5c834ec34b89993aa2639a
     return entities

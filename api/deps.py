@@ -15,16 +15,7 @@ from fastapi import Request
 
 
 async def get_session(request: Request):
-<<<<<<< HEAD
     """Yield a short-lived Neo4j session from the process-scoped driver."""
-=======
-    """Yield a short-lived Neo4j session from the process-scoped driver.
-
-    Yield one session per request; the `with` block closes it on exit.
-    The driver itself was constructed once in `main.lifespan` and stashed
-    on `app.state` — pull it from there.
-    """
->>>>>>> 89450523da69f3e88b5c834ec34b89993aa2639a
     driver = request.app.state.neo4j_driver
     with driver.session() as session:
         yield session
@@ -46,15 +37,5 @@ def get_nlp(request: Request):
 
 
 def get_embedder(request: Request):
-<<<<<<< HEAD
     """Return the process-scoped sentence-transformers embedder."""
-=======
-    """Return the process-scoped sentence-transformers embedder.
-
-    `/rag/answer` uses this to encode the query into the same vector
-    space as the chunks seeded by `seed_weaviate.py`, so
-    `with_near_vector` returns meaningful results against a
-    `vectorizer=none` Weaviate class.
-    """
->>>>>>> 89450523da69f3e88b5c834ec34b89993aa2639a
     return request.app.state.embedder
